@@ -1,22 +1,19 @@
 """
 Ruta /api/removebg
-Elimina el fondo de una imagen localmente con rembg (sin apikey de remove.bg).
-Recibe { image_base64: "..." } y devuelve { image_base64: "data:image/png;base64,..." }
+Recibe una imagen en base64, la envía a BGNinja (gratis, sin API key)
+y devuelve el resultado en base64.
 """
 
-import asyncio
 import base64
 import logging
+import httpx
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, field_validator
-from rembg import remove
-
-from config import settings
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
-MAX_BYTES = int(settings.MAX_IMAGE_SIZE_MB * 1024 * 1024)
+MAX_BYTES = 10 * 1024 * 1024  # 10 MB
 
 
 # ── Schema de entrada ──────────────────────────────────────────────────────────
@@ -36,7 +33,7 @@ class RemoveBgRequest(BaseModel):
 @router.post("/removebg")
 async def remove_background(payload: RemoveBgRequest):
     """
-    Elimina el fondo de la imagen usando rembg (proceso local, sin API key).
+    Proxy hacia BGNinja (gratis, sin API key).
     Recibe { image_base64: "..." } y devuelve { image_base64: "data:image/png;base64,..." }
     """
     # 1. Decodificar base64
@@ -49,16 +46,41 @@ async def remove_background(payload: RemoveBgRequest):
     if len(image_bytes) > MAX_BYTES:
         raise HTTPException(
             status_code=413,
-            detail=f"Imagen demasiado grande. Máximo permitido: {settings.MAX_IMAGE_SIZE_MB} MB",
+            detail=f"Imagen demasiado grande. Máximo permitido: {MAX_BYTES // (1024 * 1024)} MB",
         )
 
-    # 3. Remover fondo localmente con rembg (tarea bloqueante: no bloquear el event loop)
+    # 3. Llamar a BGNinja (sin API key, sin cuenta)
     try:
-        result_bytes = await asyncio.to_thread(remove, image_bytes)
-    except Exception as e:
-        logger.error("Error al remover el fondo: %s", e)
-        raise HTTPException(status_code=500, detail="No se pudo procesar la imagen")
+        async with httpx.AsyncClient(timeout=120.0) as client:
+            response = await client.post(
+                "https://bgninja.com/api/remove",
+                files={"file": ("image.png", image_bytes, "image/png")},
+            )
 
-    # 4. Devolver imagen resultante en base64
-    result_b64 = base64.b64encode(result_bytes).decode()
+        if response.status_code == 429:
+            raise HTTPException(
+                status_code=429,
+                detail="Límite diario de BGNinja alcanzado (10 peticiones por IP). Intenta más tarde.",
+            )
+        if response.status_code == 422:
+            detail = response.json().get("detail", "Error de validación en BGNinja")
+            raise HTTPException(status_code=422, detail=str(detail))
+        if response.status_code != 200:
+            logger.error("BGNinja error %s: %s", response.status_code, response.text[:200])
+            raise HTTPException(
+                status_code=response.status_code,
+                detail=f"Error de BGNinja: {response.status_code}",
+            )
+
+    except httpx.TimeoutException:
+        logger.error("Timeout al conectar con BGNinja")
+        raise HTTPException(status_code=504, detail="Timeout al conectar con BGNinja")
+    except httpx.RequestError as e:
+        logger.error("Error de red con BGNinja: %s", e)
+        raise HTTPException(status_code=502, detail="No se pudo conectar con BGNinja")
+    except HTTPException:
+        raise
+
+    # 4. Devolver imagen resultante en base64 (mismo contrato que antes)
+    result_b64 = base64.b64encode(response.content).decode()
     return {"image_base64": f"data:image/png;base64,{result_b64}"}
