@@ -1,0 +1,33 @@
+INFO:     Started server process [14332]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:80 (Press CTRL+C to quit)
+INFO:     127.0.0.1:64973 - "GET /ping HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64975 - "GET /ping HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64975 - "HEAD /apple-touch-icon.png HTTP/1.1" 405 Method Not Allowed
+INFO:     127.0.0.1:64975 - "HEAD /android-chrome-512x512.png HTTP/1.1" 405 Method Not Allowed
+INFO:     127.0.0.1:64975 - "HEAD /android-chrome-192x192.png HTTP/1.1" 405 Method Not Allowed
+INFO:     127.0.0.1:64975 - "HEAD /icons/favicon.ico HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64978 - "GET /apple-touch-icon.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64978 - "GET /android-chrome-512x512.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64978 - "GET /android-chrome-192x192.png HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64978 - "GET /icons/favicon.ico HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50353 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50353 - "GET /api/auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:61575 - "GET /login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61575 - "GET /api/auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52593 - "GET /login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52593 - "GET /api/auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54188 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54188 - "GET /static/js/main.05f8134d.js HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58424 - "GET /static/css/main.9fdbb376.css HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54188 - "GET /api/auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:58424 - "GET /icons/favicon.ico HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64210 - "GET /login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64210 - "GET /api/auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:55638 - "GET /login.html HTTP/1.1" 200 OK
+INFO:     127.0.0.1:61011 - "POST /api/auth/signin HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:52173 - "GET /login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52173 - "GET /api/auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54418 - "GET /api/auth/me HTTP/1.1" 401 Unauthorized
+INFO:     127.0.0.1:54418 - "GET /login.html HTTP/1.1" 200 OK

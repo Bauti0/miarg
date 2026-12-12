@@ -1,0 +1,9 @@
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+httpx>=0.27.0
+pydantic>=2.7.0
+pydantic-settings>=2.3.0
+python-multipart>=0.0.9
+pycryptodome>=3.20.0      # AES-ECB (crypto_utils.py)
+bcrypt>=4.1.0             # hash de contraseñas
+pyjwt>=2.8.0              # tokens de sesión

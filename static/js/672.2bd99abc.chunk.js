@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunkmiarg_clone=self.webpackChunkmiarg_clone||[]).push([[672],{672:(e,a,c)=>{e.exports=c.p+"static/media/arg_front_bg.8833d912b84f092f9c44.webp"}}]);

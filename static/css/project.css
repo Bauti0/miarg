@@ -1,0 +1,50 @@
+/* These styles are generated from project.scss. */
+
+.alert-debug {
+  color: black;
+  background-color: white;
+  border-color: #d6e9c6;
+}
+
+.alert-error {
+  color: #b94a48;
+  background-color: #f2dede;
+  border-color: #eed3d7;
+}
+
+/* Mensaje de error de login - estilo Mi Argentina */
+#msg {
+    display: none;
+    margin-top: 8px;
+    width: 100%;
+    box-sizing: border-box;
+}
+#msg.error {
+    display: block;
+    color: #d9534f;
+    background-color: #f2dede;
+    border: 1px solid #ebccd1;
+    padding: 7px 12px;
+    border-radius: 4px;
+    font-size: 13px;
+    text-align: left;
+}
+
+.watermarked::after {
+  content: "Desarrollo";
+  width: auto;
+  height: auto;
+  display: inline-block;
+  left: 100px;
+  opacity: 0.9;
+  font-size: 12px;
+  text-transform: uppercase;
+  background: rgba(255, 0, 0, 0.75);
+  z-index: 2;
+  text-decoration: none;
+  text-decoration-color: transparent;
+  padding: 4px 6px;
+  border-radius: 8px;
+  transform: rotate(-6deg);
+  margin-left: -60px;
+}
