@@ -46,8 +46,3 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
-
-if not settings.REMOVEBG_API_KEY:
-    import sys
-    print("ERROR: REMOVEBG_API_KEY no está configurada en .env")
-    sys.exit(1)
