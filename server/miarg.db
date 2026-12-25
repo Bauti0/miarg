@@ -1,0 +1,27 @@
+{
+  "users": [
+    {
+      "email": "20999999999",
+      "passwordHash": "$2a$10$jvsRnhgaDsJSUztmyz6Jkefr6QpJTjVOhiKerX3it5soRt00UTKQ2",
+      "name": "Juan",
+      "surname": "Pérez García",
+      "dni": "12345678",
+      "birth": "15/03/1985",
+      "sex": "Masculino",
+      "photoKey": "d5f9dd18-5347-4efa-a0b9-ccd1251cc7d2.png",
+      "signKey": "d8eeb47a-691e-4f2b-b6ef-9e788c765869.png",
+      "address": "Av. Siempre Viva 123, CABA",
+      "idarg": "006123456789012",
+      "dniIssueDate": "15/03/2010",
+      "dniExpirationDate": "15/03/2035",
+      "nroTramite": "006123456789012",
+      "banned": false,
+      "seenGuide": false,
+      "requiresPasswordUpdate": false,
+      "passwordUpdateToken": null,
+      "createdAt": "2026-12-25T04:35:48.578Z",
+      "id": "99248a8e-1820-4161-91b7-a157ce13acba"
+    }
+  ],
+  "payments": []
+}

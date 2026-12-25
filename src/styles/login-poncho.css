@@ -1,0 +1,145 @@
+/* ============================================================
+   Mi Argentina — Login: refuerzo visual del sistema Poncho
+   
+   Se importa DESPUÉS de src/index.css (ver main.tsx) para que
+   estas reglas ganen la cascada sobre el estilo genérico de
+   Bootstrap que aún permanece en ese bundle.
+   
+   Alcance: sólo .body-login, así no afecta al resto de la app.
+   Colores de marca: #362FC1 (violeta/índigo de Poncho).
+   ============================================================ */
+
+/* El contenedor master de la app tiene max-width:700px y overflow:hidden,
+   lo que limita el header y recorta el logo. En el login se elimina. */
+.body-login .masterContainer {
+  max-width: none !important;
+  overflow: visible !important;
+}
+
+/* Cabecera violeta de ancho completo.
+   El .header-login trae padding:0 15px de Bootstrap que deja franja blanca a los lados.
+   Se elimina ese padding y se fuerza width:100% en el nav con fondo violeta. */
+.body-login .header-login {
+  width: 100% !important;
+  padding: 0 !important;
+}
+.body-login .header-login .container-fluid {
+  width: 100% !important;
+  max-width: none !important;
+  padding: 0 !important;
+}
+.body-login .header-login .nav-header-dashboard,
+.body-login .header-login .navbar-default {
+  background: #362FC1 !important;
+  border: none !important;
+  box-shadow: none !important;
+  width: 100% !important;
+  max-width: none !important;
+}
+.body-login .header-login .row {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+.body-login .header-login .navbar-header a,
+.body-login .header-login .brand-icon {
+  color: #fff !important;
+}
+
+/* Logo miArgentina: se muestra completo (mi + Argentina), sin recorte ni compresión.
+   Ambos paths del SVG (celeste #73A8DC y violeta #362FC1) se convierten a blanco
+   mediante filtro para que sean legibles sobre el fondo violeta del header. */
+.body-login .brand-icon {
+  width: auto !important;
+  max-width: none !important;
+  height: 40px !important;
+  flex-shrink: 0 !important;
+}
+/* El contenedor del logo ocupa el ancho completo y no recorta */
+.body-login .navbar-header,
+.body-login .header-login .navbar,
+.body-login .header-login .nav {
+  overflow: visible !important;
+  overflow-x: visible !important;
+  max-width: none !important;
+  width: 100% !important;
+}
+/* El <a> que envuelve el logo no debe comprimirse ni tener ancho limitado */
+.body-login .navbar-header > a {
+  display: block !important;
+  max-width: none !important;
+  width: auto !important;
+}
+
+/* Botón "Ingresar": píldora violeta sólida, texto blanco en negrita */
+.body-login .btn.btn-success {
+  background: #362FC1 !important;
+  border-color: #362FC1 !important;
+  color: #fff !important;
+  border-radius: 100px !important;
+  font-weight: 700 !important;
+}
+.body-login .btn.btn-success:hover,
+.body-login .btn.btn-success:focus {
+  background: #2d26a0 !important;
+  border-color: #2d26a0 !important;
+  color: #fff !important;
+}
+
+/* Botón "Creá tu cuenta": píldora blanca con borde y texto violeta (outline) */
+.body-login .btn.btn-secondary {
+  background: #fff !important;
+  border: 2px solid #362FC1 !important;
+  color: #362FC1 !important;
+  border-radius: 100px !important;
+  font-weight: 700 !important;
+}
+.body-login .btn.btn-secondary:hover,
+.body-login .btn.btn-secondary:focus {
+  background: #f7f7ff !important;
+  border-color: #2d26a0 !important;
+  color: #2d26a0 !important;
+}
+
+/* Link "¿Olvidaste tu contraseña?" violeta y subrayado */
+.body-login .login-redirect-link {
+  color: #362FC1 !important;
+  text-decoration: underline !important;
+}
+.body-login .login-redirect-link:hover {
+  color: #2d26a0 !important;
+}
+
+/* Inputs: borde gris fino, fondo blanco, esquinas levemente redondeadas */
+.body-login .form-control {
+  border: 1px solid #ccc !important;
+  border-radius: 6px !important;
+  background: #fff !important;
+  color: #333 !important;
+}
+
+/* Ícono del ojo superpuesto dentro del input de contraseña */
+.body-login .pass-cont {
+  position: relative !important;
+  display: inline-block !important;
+}
+.body-login .mostrar-password {
+  position: absolute !important;
+  right: 24px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  cursor: pointer !important;
+  z-index: 2 !important;
+}
+.body-login .mostrar-password img {
+  width: 30px !important;
+  height: 30px !important;
+}
+
+/* Labels de formulario en gris oscuro */
+.body-login label {
+  color: #707070 !important;
+  font-weight: 600 !important;
+  margin-bottom: 10px !important;
+  font-size: 14px !important;
+}
