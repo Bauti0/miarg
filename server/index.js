@@ -391,6 +391,13 @@ function _serializeUser(user) {
   return result;
 }
 
+// ── Servir frontend buildpeado por Vite (producción) ─────────────────────
+const distPath = path.join(__dirname, '..', 'dist');
+app.use(express.static(distPath));
+app.get('*', (_req, res) => {
+  res.sendFile(path.join(distPath, 'index.html'));
+});
+
 // ── Iniciar servidor ─────────────────────────────────────────────────────────
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Servidor Node.js corriendo en http://0.0.0.0:${PORT}`);
