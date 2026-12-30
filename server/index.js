@@ -35,7 +35,8 @@ app.use("/api/admin", adminRouter);
 app.use("/api", userRouter);
 
 // Fallback: cualquier ruta que no sea /api/* devuelve el HTML de Next.js
-app.get("*", (_req, res) => {
+app.use((req, res, next) => {
+  if (req.originalUrl.startsWith("/api")) return next();
   res.sendFile(path.join(rootDir, "out", "index.html"));
 });
 
