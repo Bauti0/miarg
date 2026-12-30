@@ -22,6 +22,7 @@ import { TrabajoScreen } from "../components/InfoScreens";
 import { TramitesScreen } from "../components/InfoScreens";
 import { TurnosScreen } from "../components/HomeScreen";
 import { VehiculosScreen } from "../components/InfoScreens";
+import { ErrorBoundary } from "../components/ErrorBoundary";
 import { useSession } from "../lib/store";
 
 export default function MiArgentinaApp() {
@@ -142,7 +143,11 @@ export default function MiArgentinaApp() {
         {"turnos" === e && <TurnosScreen />}
         {"trabajo" === e && <TrabajoScreen />}
         {"vehiculos" === e && <VehiculosScreen />}
-        {"tina" === e && <TinaScreen isAppInstalled={j} canInstall={!!m} onInstall={k} />}
+        {"tina" === e && (
+          <ErrorBoundary>
+            <TinaScreen isAppInstalled={j} canInstall={!!m} onInstall={k} />
+          </ErrorBoundary>
+        )}
         <EditDniDrawer />
       </div>
       {a && <BottomNav activeTab={e} />}
