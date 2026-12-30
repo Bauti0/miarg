@@ -45,7 +45,7 @@ export default function MiArgentinaApp() {
     (0, React.useEffect)(() => {
       let e = () => v(window.matchMedia("(display-mode: standalone)").matches || true === navigator.standalone),
         t = (e) => {
-          (e.preventDefault(), y(e));
+          y(e);
         },
         i = () => {
           (v(true), y(null), "install-guide" === useSession.getState().view && r("home"));
