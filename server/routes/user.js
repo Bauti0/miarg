@@ -7,7 +7,7 @@ import {
   parseImageDataUrl,
   uploadDniAsset,
 } from "../lib/storage.js";
-import { getUserById, mapUser, activateFreeDni, rpcDeactivateToken, upsertDni } from "../lib/users.js";
+import { getUserById, mapUser, activateFreeDni, upsertDni } from "../lib/users.js";
 
 export const userRouter = Router();
 
@@ -98,30 +98,6 @@ userRouter.post("/activate", requireSelf, async (req, res) => {
     isActive: result.isActive,
     activatedAt: result.activatedAt ?? null,
     message: result.message || "Documento activado correctamente",
-  });
-});
-
-userRouter.post("/deactivate", requireSelf, async (req, res) => {
-  const id = requireUuid(req.body?.userId);
-  const activatedAt = typeof req.body?.activatedAt === "string" ? req.body.activatedAt : "";
-  if (!activatedAt || Number.isNaN(Date.parse(activatedAt))) {
-    throw new HttpError(400, "Falta la fecha de activación");
-  }
-  const result = await rpcDeactivateToken(id, activatedAt);
-  if (result?.conflict) {
-    return res.status(409).json({
-      isActive: true,
-      activatedAt: result.activatedAt ?? null,
-      error: result.error || "La activación cambió mientras se procesaba el vencimiento",
-    });
-  }
-  if (!result?.success) {
-    throw new HttpError(400, result?.error || "No se pudo guardar el vencimiento");
-  }
-  return res.json({
-    success: true,
-    isActive: false,
-    activatedAt: null,
   });
 });
 

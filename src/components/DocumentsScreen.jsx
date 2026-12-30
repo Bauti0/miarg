@@ -89,7 +89,7 @@ export function DocumentsScreen() {
                     fontFamily: FONT_STACK,
                   }}
                 >
-                  Cuenta sin tokens disponibles
+                  Documento inactivo
                 </p>
                 <p
                   style={{
@@ -100,7 +100,7 @@ export function DocumentsScreen() {
                     lineHeight: 1.4,
                   }}
                 >
-                  Necesitás tokens para ver tu DNI digital. Conseguilos en la sección Tina.
+                  Activá tu documento desde la sección Tina para ver tu DNI digital.
                 </p>
               </div>
             </div>
@@ -163,7 +163,7 @@ export function DocumentsScreen() {
                           fontFamily: FONT_STACK,
                         }}
                       >
-                        Sin tokens disponibles
+                        Documento inactivo
                       </p>
                       <p
                         style={{
@@ -174,7 +174,7 @@ export function DocumentsScreen() {
                           lineHeight: 1.4,
                         }}
                       >
-                        Necesitás tokens para ver tu DNI digital. Conseguilos en la sección Tina.
+                        Activá tu documento desde la sección Tina para ver tu DNI digital.
                       </p>
                     </div>
                   )}
@@ -392,7 +392,7 @@ export function DniViewerScreen() {
                 fontFamily: FONT_STACK,
               }}
             >
-              Tu token cumplió las 24 horas. Podés activar otro desde la sección Tina.
+              Tu acceso venció. Podés activar tu documento nuevamente desde la sección Tina.
             </p>
             <button
               onClick={() => t("tina")}

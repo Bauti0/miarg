@@ -11,7 +11,6 @@ export function AdminPanelScreen() {
     [o, r] = (0, React.useState)(null),
     [a, s] = (0, React.useState)(true),
     [l, d] = (0, React.useState)(null),
-    [c, x] = (0, React.useState)({}),
     [h, u] = (0, React.useState)(null),
     [f, g] = (0, React.useState)(null),
     [m, y] = (0, React.useState)(""),
@@ -83,72 +82,6 @@ export function AdminPanelScreen() {
         u("Error de conexión");
       } finally {
         (d(null), setTimeout(() => g(null), 3e3));
-      }
-    },
-    I = async (e) => {
-      let n = parseInt(c[e] || "0", 10);
-      if (n && !(n <= 0)) {
-        (d(e), u(null), g(null));
-        try {
-          let o = await fetch("/api/admin/activate", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                userId: e,
-                addTokens: n,
-              }),
-            }),
-            r = await o.json();
-          if (!o.ok) return void u(r.error || "Error al asignar tokens");
-          (g(
-            r.appliedToDebt
-              ? `Se aplicaron ${r.appliedToDebt} a un ajuste pendiente y se asignaron los restantes ✓`
-              : `Se asignaron ${n} token(s) ✓`,
-          ),
-            x((t) => ({
-              ...t,
-              [e]: "",
-            })),
-            i && e === i.id && r.user && t(r.user),
-            await z());
-        } catch {
-          u("Error de conexión");
-        } finally {
-          (d(null), setTimeout(() => g(null), 3e3));
-        }
-      }
-    },
-    R = async (e) => {
-      let n = parseInt(c[e] || "0", 10);
-      if (n && !(n <= 0)) {
-        (d(e), u(null), g(null));
-        try {
-          let o = await fetch("/api/admin/activate", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify({
-                userId: e,
-                addTokens: -n,
-              }),
-            }),
-            r = await o.json();
-          if (!o.ok) return void u(r.error || "Error al quitar tokens");
-          (g(`Se quitaron ${n} token(s) ✓`),
-            x((t) => ({
-              ...t,
-              [e]: "",
-            })),
-            i && e === i.id && r.user && t(r.user),
-            await z());
-        } catch {
-          u("Error de conexión");
-        } finally {
-          (d(null), setTimeout(() => g(null), 3e3));
-        }
       }
     },
     T = F(o?.filter((e) => !e.isActive)) || [],
@@ -437,9 +370,6 @@ export function AdminPanelScreen() {
                           >
                             {"DNI: "}
                             {e.dni?.dniNumero || "-"}
-                            {" · Tokens: "}
-                            {e.tokens}
-                            {e.tokenDebt > 0 ? ` · Ajuste: ${e.tokenDebt}` : ""}
                             {" · Registrado: "}
                             {new Date(e.createdAt).toLocaleDateString("es")}
                           </p>
@@ -458,67 +388,23 @@ export function AdminPanelScreen() {
                           >
                             Ver ficha
                           </button>
-                          <div
+                          <button
+                            onClick={() => A(e.id, true)}
+                            disabled={l === e.id}
                             style={{
-                              display: "flex",
-                              gap: "6px",
-                              marginTop: "8px",
+                              background: l === e.id ? "#ffcc80" : "#ff9800",
+                              border: "none",
+                              borderRadius: "6px",
+                              color: "#fff",
+                              padding: "4px 10px",
+                              fontSize: "12px",
+                              fontWeight: 600,
+                              cursor: l === e.id ? "not-allowed" : "pointer",
+                              fontFamily: FONT_STACK,
                             }}
                           >
-                            <input
-                              type="number"
-                              min="1"
-                              placeholder="Tokens"
-                              value={c[e.id] || ""}
-                              onChange={(t) =>
-                                x((i) => ({
-                                  ...i,
-                                  [e.id]: t.target.value,
-                                }))
-                              }
-                              style={{
-                                width: "70px",
-                                padding: "4px 6px",
-                                border: "1px solid #ccc",
-                                borderRadius: "4px",
-                                fontSize: "13px",
-                              }}
-                            />
-                            <button
-                              onClick={() => I(e.id)}
-                              disabled={l === e.id || !c[e.id] || 0 >= parseInt(c[e.id] || "0")}
-                              style={{
-                                background: "#ff9800",
-                                border: "none",
-                                borderRadius: "6px",
-                                color: "#fff",
-                                padding: "4px 10px",
-                                fontSize: "12px",
-                                fontWeight: 600,
-                                cursor: "pointer",
-                                fontFamily: FONT_STACK,
-                              }}
-                            >
-                              + Tokens
-                            </button>
-                            <button
-                              onClick={() => R(e.id)}
-                              disabled={l === e.id || !c[e.id] || 0 >= parseInt(c[e.id] || "0")}
-                              style={{
-                                background: "#ef5350",
-                                border: "none",
-                                borderRadius: "6px",
-                                color: "#fff",
-                                padding: "4px 10px",
-                                fontSize: "12px",
-                                fontWeight: 600,
-                                cursor: "pointer",
-                                fontFamily: FONT_STACK,
-                              }}
-                            >
-                              - Tokens
-                            </button>
-                          </div>
+                            {l === e.id ? "…" : "Activar"}
+                          </button>
                         </div>
                       </div>
                     </div>
@@ -624,8 +510,8 @@ export function AdminPanelScreen() {
                           >
                             {"DNI: "}
                             {e.dni?.dniNumero || "-"}
-                            {" · Tokens restantes: "}
-                            {e.tokens}
+                            {" · Registrado: "}
+                            {new Date(e.createdAt).toLocaleDateString("es")}
                           </p>
                           <button
                             type="button"
@@ -642,67 +528,6 @@ export function AdminPanelScreen() {
                           >
                             Ver ficha
                           </button>
-                          <div
-                            style={{
-                              display: "flex",
-                              gap: "6px",
-                              marginTop: "8px",
-                            }}
-                          >
-                            <input
-                              type="number"
-                              min="1"
-                              placeholder="Tokens"
-                              value={c[e.id] || ""}
-                              onChange={(t) =>
-                                x((i) => ({
-                                  ...i,
-                                  [e.id]: t.target.value,
-                                }))
-                              }
-                              style={{
-                                width: "70px",
-                                padding: "4px 6px",
-                                border: "1px solid #ccc",
-                                borderRadius: "4px",
-                                fontSize: "13px",
-                              }}
-                            />
-                            <button
-                              onClick={() => I(e.id)}
-                              disabled={l === e.id || !c[e.id] || 0 >= parseInt(c[e.id] || "0")}
-                              style={{
-                                background: "#4caf50",
-                                border: "none",
-                                borderRadius: "6px",
-                                color: "#fff",
-                                padding: "4px 10px",
-                                fontSize: "12px",
-                                fontWeight: 600,
-                                cursor: "pointer",
-                                fontFamily: FONT_STACK,
-                              }}
-                            >
-                              + Tokens
-                            </button>
-                            <button
-                              onClick={() => R(e.id)}
-                              disabled={l === e.id || !c[e.id] || 0 >= parseInt(c[e.id] || "0")}
-                              style={{
-                                background: "#ef5350",
-                                border: "none",
-                                borderRadius: "6px",
-                                color: "#fff",
-                                padding: "4px 10px",
-                                fontSize: "12px",
-                                fontWeight: 600,
-                                cursor: "pointer",
-                                fontFamily: FONT_STACK,
-                              }}
-                            >
-                              - Tokens
-                            </button>
-                          </div>
                         </div>
                         <button
                           onClick={() => A(e.id, false)}
@@ -722,7 +547,7 @@ export function AdminPanelScreen() {
                             marginLeft: "10px",
                           }}
                         >
-                          {l === e.id ? "..." : "Desactivar"}
+                          {l === e.id ? "…" : "Desactivar"}
                         </button>
                       </div>
                     </div>

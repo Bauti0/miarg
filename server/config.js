@@ -39,27 +39,14 @@ export const config = {
 
   adminEmails,
 
-  mercadoPagoToken: (process.env.MP_ACCESS_TOKEN || "").trim(),
-  mercadoPagoWebhookSecret: (process.env.MP_WEBHOOK_SECRET || "").trim(),
-  mercadoPagoUseSandbox: process.env.MP_USE_SANDBOX === "true",
-
   // BGNinja: API gratuita de quita de fondo, sin clave (10 imágenes/día por IP).
   // https://bgninja.com/api.html — devuelve PNG con transparencia.
   bgRemovalApiUrl: (process.env.BGNINJA_API_URL || "https://bgninja.com/api/remove").trim(),
   bgRemovalSrc:
     (process.env.BGNINJA_SRC || "mi-argentina").replace(/[^a-zA-Z0-9-]/g, "").slice(0, 32) || "mi-argentina",
 
-  packs: {
-    "1": { id: "1", quantity: 1, price: toInt(process.env.PACK_PRICE_1, 3000) },
-    "5": { id: "5", quantity: 5, price: toInt(process.env.PACK_PRICE_5, 12000) },
-  },
-  currency: process.env.PACK_CURRENCY || "ARS",
 };
 
 export function isSupabaseConfigured() {
   return Boolean(config.supabaseUrl && config.supabaseServiceRoleKey);
-}
-
-export function isMercadoPagoConfigured() {
-  return Boolean(config.mercadoPagoToken);
 }

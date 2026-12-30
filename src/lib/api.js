@@ -1,14 +1,4 @@
-export let ORDER_STATUS_LABELS = {
-    pending: "Pendiente",
-    paid: "Acreditada",
-    approved: "Aprobada",
-    failed: "Fallida",
-    checkout_closed: "Checkout cerrado",
-    partial_refund_review: "Revisar reembolso parcial",
-    refunded: "Reembolsada",
-    charged_back: "Contracargo",
-  },
-  formatDateTime = (e) =>
+export let formatDateTime = (e) =>
     e
       ? new Date(e).toLocaleString("es-AR", {
           dateStyle: "short",
