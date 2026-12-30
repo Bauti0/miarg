@@ -1,16 +1,7 @@
 /** @type {import('next').NextConfig} */
-const apiTarget = process.env.API_PROXY_TARGET || "http://127.0.0.1:4000";
-
 const nextConfig = {
   devIndicators: false,
-  async rewrites() {
-    return [
-      {
-        source: "/api/:path*",
-        destination: `${apiTarget}/api/:path*`,
-      },
-    ];
-  },
+  output: 'export',
 };
 
 export default nextConfig;

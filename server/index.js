@@ -1,5 +1,7 @@
 import express from "express";
 import cookieParser from "cookie-parser";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { config, isSupabaseConfigured } from "./config.js";
 import { attachAccount } from "./lib/auth.js";
 import { HttpError } from "./lib/http.js";
@@ -7,11 +9,17 @@ import { authRouter } from "./routes/auth.js";
 import { userRouter } from "./routes/user.js";
 import { adminRouter } from "./routes/admin.js";
 
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const rootDir = path.resolve(__dirname, "..");
+
 const app = express();
 app.disable("x-powered-by");
 
 app.use(cookieParser());
 app.use(express.json({ limit: "30mb" }));
+
+// Servir archivos estáticos de Next.js (carpeta out/)
+app.use(express.static(path.join(rootDir, "out")));
 
 app.get("/api/health", (_req, res) => {
   res.json({
@@ -26,11 +34,15 @@ app.use("/api/auth", authRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api", userRouter);
 
+// Fallback: cualquier ruta que no sea /api/* devuelve el HTML de Next.js
+app.get("/*", (_req, res) => {
+  res.sendFile(path.join(rootDir, "out", "index.html"));
+});
+
 app.use((req, res) => {
   res.status(404).json({ error: "Endpoint no encontrado" });
 });
 
-// Express 5 reenvía acá los errores de handlers async.
 app.use((err, _req, res, _next) => {
   if (res.headersSent) return;
   if (err instanceof HttpError) {
@@ -56,9 +68,9 @@ app.use((err, _req, res, _next) => {
 
 app.listen(config.port, () => {
   console.log(`[api] Servidor Node escuchando en http://127.0.0.1:${config.port}`);
-  console.log(`[api] Proxy de Next: /api/* → http://127.0.0.1:${config.port}/api/*`);
+  console.log(`[api] Sirviendo frontend estático desde ${rootDir}/out`);
   if (!isSupabaseConfigured()) {
-    console.warn("[api] ⚠ Supabase no configurado: copiá .env.example a .env.local y ejecutá supabase/schema.sql.");
+    console.warn("[api] ⚠ Supabase no configurado: copiá .env.local y ejecutá supabase/schema.sql.");
   }
   if (config.sessionSecret.startsWith("dev-only")) {
     console.warn("[api] ⚠ SESSION_SECRET no configurado: usando un secreto de desarrollo.");
