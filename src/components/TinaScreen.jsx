@@ -371,33 +371,70 @@ export function TinaScreen({ isAppInstalled: e, canInstall: t, onInstall: i }) {
             {x ? "Crear cuenta nueva" : "Registrarse"}
           </button>
         )}
-        <a
-          href="https://wa.me/5492616407475"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="tina-support-link"
-          aria-label="Soporte por WhatsApp (se abre en otra pestaña)"
-          style={{
-            width: "100%",
-            minHeight: "48px",
-            marginTop: "12px",
-            padding: "14px",
-            borderRadius: "12px",
-            background: "#167744",
-            color: "#fff",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: "8px",
-            fontSize: "15px",
-            fontWeight: 600,
-            fontFamily: FONT_STACK,
-            textDecoration: "none",
-          }}
-        >
-          <MessageCircle size={20} aria-hidden="true" />
-          Soporte
-        </a>
+        {(() => {
+          let isStandalone = navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches === true;
+          if (isStandalone) {
+            return (
+              <button
+                onClick={() => {
+                  window.location.href = "https://wa.me/5492616407475";
+                }}
+                className="tina-support-link"
+                aria-label="Soporte por WhatsApp"
+                style={{
+                  width: "100%",
+                  minHeight: "48px",
+                  marginTop: "12px",
+                  padding: "14px",
+                  borderRadius: "12px",
+                  background: "#167744",
+                  color: "#fff",
+                  border: "none",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "8px",
+                  fontSize: "15px",
+                  fontWeight: 600,
+                  fontFamily: FONT_STACK,
+                  cursor: "pointer",
+                }}
+              >
+                <MessageCircle size={20} aria-hidden="true" />
+                Soporte
+              </button>
+            );
+          }
+          return (
+            <a
+              href="https://wa.me/5492616407475"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tina-support-link"
+              aria-label="Soporte por WhatsApp (se abre en otra pestaña)"
+              style={{
+                width: "100%",
+                minHeight: "48px",
+                marginTop: "12px",
+                padding: "14px",
+                borderRadius: "12px",
+                background: "#167744",
+                color: "#fff",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: "8px",
+                fontSize: "15px",
+                fontWeight: 600,
+                fontFamily: FONT_STACK,
+                textDecoration: "none",
+              }}
+            >
+              <MessageCircle size={20} aria-hidden="true" />
+              Soporte
+            </a>
+          );
+        })()}
       </div>
     </div>
   );

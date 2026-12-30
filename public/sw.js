@@ -2,6 +2,10 @@
 const CACHE_NAME = 'mi-argentina-vde9d72fc2aadec59';
 const OFFLINE_PAGE = '/offline.html';
 
+// Página de fallback con botones funcionales para iPhone modo standalone
+// (no hay barra de navegación del navegador, así que nunca quedamos sin back/recarga).
+const FALLBACK_HTML = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Mi Argentina</title><style>body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100dvh;padding:24px;background:#f0f0f0;color:#333;text-align:center}h1{color:#362fc1;margin:0 0 8px}p{margin:0 0 20px;font-size:16px}.btn{display:inline-block;padding:14px 26px;border-radius:12px;background:#362fc1;color:#fff;text-decoration:none;font-weight:600;font-size:16px;margin:0 6px 12px;cursor:pointer;border:none}.btn.secondary{background:#e5e7eb;color:#111}</style></head><body><h1>Mi Argentina</h1><p>Esta pantalla no pudo cargar. Tocá "Recargar" para intentarlo de nuevo o "Inicio" para volver a la pantalla principal.</p><a href="/" class="btn">Ir al inicio</a><button class="btn secondary" onclick="location.reload()">Recargar</button></body></html>`;
+
 self.addEventListener('install', (event) => {
   // Do not skipWaiting: an open editor, DNI or payment flow keeps its current worker.
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.add(OFFLINE_PAGE)));
@@ -39,9 +43,18 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     // A newly opened app fetches the latest Next.js HTML (and its new hashed assets).
-    // Offline fallback is a neutral page, never an old authenticated app shell.
-    event.respondWith(fetch(request, { cache: 'no-store' })
-      .catch(async () => (await caches.match(OFFLINE_PAGE)) || Response.error()));
+    // Offline fallback is a neutral page with a working Reload button, never Response.error()
+    // so iPhone standalone users are never trapped without a back/refresh browser button.
+    event.respondWith(
+      fetch(request, { cache: 'no-store' })
+        .catch(async () => {
+          const cached = await caches.match(OFFLINE_PAGE);
+          if (cached) return cached;
+          return new Response(FALLBACK_HTML, {
+            headers: { 'content-type': 'text/html; charset=utf-8' },
+          });
+        })
+    );
     return;
   }
 

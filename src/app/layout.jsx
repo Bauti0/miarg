@@ -70,6 +70,16 @@ const SERVICE_WORKER_SCRIPT = `
 `;
 
 export default function RootLayout({ children }) {
+  // Botón de emergencia solo para iPhone en modo "Agregar a inicio" (standalone):
+  // como no hay barra de navegación del navegador, este botón permite volver al inicio
+  // desde cualquier pantalla y no quedar atrapado si una página no carga.
+  let [standalone, setStandalone] = React.useState(false);
+  React.useEffect(() => {
+    setStandalone(
+      navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches === true
+    );
+  }, []);
+
   return (
     <html lang="es" translate="no">
       <body
@@ -80,6 +90,36 @@ export default function RootLayout({ children }) {
         }}
       >
         {children}
+        {standalone && (
+          <button
+            onClick={() => {
+              window.location.href = "/";
+            }}
+            aria-label="Volver al inicio"
+            style={{
+              position: "fixed",
+              bottom: 16,
+              right: 16,
+              zIndex: 9999,
+              width: 56,
+              height: 56,
+              borderRadius: "50%",
+              background: "#362FC1",
+              color: "#fff",
+              border: "none",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 26,
+              lineHeight: 1,
+              cursor: "pointer",
+              boxShadow: "0 4px 14px rgba(0,0,0,0.25)",
+              fontFamily: "var(--font-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif",
+            }}
+          >
+            ↩
+          </button>
+        )}
         <script dangerouslySetInnerHTML={{ __html: SERVICE_WORKER_SCRIPT }} />
         <style>{"[data-nextjs-dialog-overlay], [data-nextjs-toast] { display: none !important; }"}</style>
       </body>
