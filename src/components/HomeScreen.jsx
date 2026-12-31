@@ -514,11 +514,6 @@ export function HomeScreen({ visible: e, logoTapRef: t }) {
           </div>
         </div>
       </div>
-      <footer className="home-credit">
-        <a href="https://bgninja.com" target="_blank" rel="noopener noreferrer">
-          Background removal by BGNinja
-        </a>
-      </footer>
       {d && (
         <div
           style={{

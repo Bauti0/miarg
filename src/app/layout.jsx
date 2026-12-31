@@ -1,7 +1,6 @@
 import { Inter } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
-import { StandaloneHomeButton } from "../components/StandaloneHomeButton";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -81,7 +80,6 @@ export default function RootLayout({ children }) {
         }}
       >
         {children}
-        <StandaloneHomeButton />
         <script dangerouslySetInnerHTML={{ __html: SERVICE_WORKER_SCRIPT }} />
         <style>{"[data-nextjs-dialog-overlay], [data-nextjs-toast] { display: none !important; }"}</style>
       </body>
