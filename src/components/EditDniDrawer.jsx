@@ -43,7 +43,7 @@ export function EditDniDrawer() {
       N(a.ejemplar || ""));
   }, [a]),
     (0, React.useEffect)(() => {
-      if (!e || !i?.id || !i.isActive) return;
+      if (!e || !i?.id) return;
       let t = false;
       return (
         (async () => {
@@ -66,7 +66,7 @@ export function EditDniDrawer() {
           t = true;
         }
       );
-    }, [e, i?.id, i?.isActive]),
+    }, [e, i?.id]),
     (0, React.useEffect)(() => {
       if (!R || !O.current) return;
       let e = new Image();

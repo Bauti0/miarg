@@ -4,7 +4,6 @@ import QRCode from "qrcode";
 import React from "react";
 import { Bell, ArrowLeft, RefreshCw, Camera } from "lucide-react";
 import { BottomNav } from "./HomeScreen";
-import { EditDataHint } from "./HomeScreen";
 import { FONT_STACK } from "../lib/format";
 import { formatDniDate } from "../lib/format";
 import { formatDniExpiry } from "../lib/format";
@@ -14,8 +13,7 @@ import { useSession } from "../lib/store";
 export function DocumentsScreen() {
   let { user: e, setView: t, setUser: i } = useSession(),
     [o, r] = (0, React.useState)(true),
-    a = e?.dni,
-    s = e?.isActive ?? false;
+    a = e?.dni;
   return (
     (0, React.useEffect)(() => {
       e?.id &&
@@ -52,60 +50,6 @@ export function DocumentsScreen() {
           <h1>Documentos</h1>
         </header>
         <div className="documents-content">
-          {!s && (
-            <div
-              style={{
-                background: "#fff3e0",
-                borderRadius: "10px",
-                padding: "14px 16px",
-                marginBottom: "12px",
-                display: "flex",
-                alignItems: "center",
-                gap: "12px",
-                border: "1px solid #ffcc80",
-              }}
-            >
-              <div
-                style={{
-                  width: "36px",
-                  height: "36px",
-                  borderRadius: "50%",
-                  background: "#ff9800",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  flexShrink: 0,
-                }}
-              >
-                <Bell size={18} color="#fff" />
-              </div>
-              <div>
-                <p
-                  style={{
-                    margin: 0,
-                    fontSize: "14px",
-                    fontWeight: 600,
-                    color: "#e65100",
-                    fontFamily: FONT_STACK,
-                  }}
-                >
-                  Documento inactivo
-                </p>
-                <p
-                  style={{
-                    margin: "2px 0 0",
-                    fontSize: "12px",
-                    color: "#bf360c",
-                    fontFamily: FONT_STACK,
-                    lineHeight: 1.4,
-                  }}
-                >
-                  Activá tu documento desde la sección Tina para ver tu DNI digital.
-                </p>
-              </div>
-            </div>
-          )}
-          {!s && <EditDataHint className="documents-edit-hint" />}
           <div className="documents-card">
             <button
               onClick={() => (a ? r(!o) : null)}
@@ -137,47 +81,12 @@ export function DocumentsScreen() {
             {o && (
               <div id="documents-dni-details">
                 <div className="documents-access">
-                  {s ? (
-                    <button
-                      onClick={() => a && t("dni-viewer")}
-                      className="documents-action documents-action-primary"
-                    >
-                      Ver DNI Digital
-                    </button>
-                  ) : (
-                    <div
-                      style={{
-                        background: "#fff3e0",
-                        borderRadius: "10px",
-                        padding: "14px 16px",
-                        marginBottom: "24px",
-                        border: "1px solid #ffcc80",
-                      }}
-                    >
-                      <p
-                        style={{
-                          margin: 0,
-                          fontSize: "14px",
-                          fontWeight: 600,
-                          color: "#e65100",
-                          fontFamily: FONT_STACK,
-                        }}
-                      >
-                        Documento inactivo
-                      </p>
-                      <p
-                        style={{
-                          margin: "4px 0 0",
-                          fontSize: "12px",
-                          color: "#bf360c",
-                          fontFamily: FONT_STACK,
-                          lineHeight: 1.4,
-                        }}
-                      >
-                        Activá tu documento desde la sección Tina para ver tu DNI digital.
-                      </p>
-                    </div>
-                  )}
+                  <button
+                    onClick={() => a && t("dni-viewer")}
+                    className="documents-action documents-action-primary"
+                  >
+                    Ver DNI Digital
+                  </button>
                   <div className="documents-provider">
                     {"Datos suministrados por "}
                     <span>RENAPER</span>
@@ -217,7 +126,7 @@ export function DniViewerScreen() {
       firmaUrl: null,
     });
   ((0, React.useEffect)(() => {
-    if (!e?.isActive || !e.activatedAt) return;
+    if (!e?.id) return;
     let t = () => u(Date.now());
     t();
     let i = setInterval(t, 1e3);
@@ -230,10 +139,10 @@ export function DniViewerScreen() {
           document.removeEventListener("visibilitychange", t));
       }
     );
-  }, [e?.isActive, e?.activatedAt]),
+  }, [e?.id]),
     (0, React.useEffect)(() => {
       let t;
-      if (!e?.id || !e.isActive) return;
+      if (!e?.id) return;
       let i = false,
         n = async () => {
           try {
@@ -263,7 +172,7 @@ export function DniViewerScreen() {
           ((i = true), t && clearInterval(t), window.removeEventListener("focus", n));
         }
       );
-    }, [e?.id, e?.isActive]),
+    }, [e?.id]),
     (0, React.useEffect)(() => {
       if (!l) return;
       let e = false;
@@ -310,109 +219,6 @@ export function DniViewerScreen() {
         }}
       >
         No hay datos de DNI
-      </div>
-    );
-  if (!e?.isActive || (e.activatedAt && h >= new Date(e.activatedAt).getTime() + 864e5))
-    return (
-      <div
-        style={{
-          backgroundColor: "#f0f0f0",
-          minHeight: "100vh",
-        }}
-      >
-        <header
-          style={{
-            background: "#362FC1",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: "55px 16px 16px",
-          }}
-        >
-          <span
-            style={{
-              color: "#fff",
-              fontSize: "18px",
-              fontWeight: 700,
-              fontFamily: FONT_STACK,
-            }}
-          >
-            DNI Digital
-          </span>
-        </header>
-        <div
-          style={{
-            padding: "32px 20px",
-            display: "flex",
-            justifyContent: "center",
-          }}
-        >
-          <div
-            style={{
-              width: "100%",
-              maxWidth: "350px",
-              background: "#fff",
-              borderRadius: "16px",
-              padding: "24px",
-              textAlign: "center",
-              boxShadow: "0 2px 8px rgba(0,0,0,0.08)",
-            }}
-          >
-            <div
-              style={{
-                width: "52px",
-                height: "52px",
-                borderRadius: "50%",
-                margin: "0 auto 14px",
-                background: "#fff3e0",
-                color: "#e65100",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Bell size={24} />
-            </div>
-            <h2
-              style={{
-                margin: "0 0 8px",
-                fontSize: "18px",
-                color: "#212121",
-                fontFamily: FONT_STACK,
-              }}
-            >
-              El acceso a tu DNI venció
-            </h2>
-            <p
-              style={{
-                margin: "0 0 20px",
-                fontSize: "14px",
-                lineHeight: 1.5,
-                color: "#666",
-                fontFamily: FONT_STACK,
-              }}
-            >
-              Tu acceso venció. Podés activar tu documento nuevamente desde la sección Tina.
-            </p>
-            <button
-              onClick={() => t("tina")}
-              style={{
-                width: "100%",
-                border: "none",
-                borderRadius: "10px",
-                background: "#362FC1",
-                color: "#fff",
-                padding: "13px 16px",
-                fontSize: "15px",
-                fontWeight: 600,
-                fontFamily: FONT_STACK,
-                cursor: "pointer",
-              }}
-            >
-              Ir a Tina
-            </button>
-          </div>
-        </div>
       </div>
     );
   let k = `${i.apellido} ${i.nombre}`

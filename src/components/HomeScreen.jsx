@@ -14,7 +14,6 @@ import {
   House,
   ArrowLeft,
   Check,
-  Bell,
   ShieldOff,
 } from "lucide-react";
 import { createPortal } from "react-dom";
@@ -182,8 +181,7 @@ export function AccountMenu({ onBack: e }) {
   );
 }
 export function BottomNav({ activeTab: e }) {
-  let { setView: t, user: i } = useSession(),
-    o = !!(i && !i.isActive);
+  let { setView: t, user: i } = useSession();
   if (typeof document === "undefined") return null;
   let r = (
     <div
@@ -259,19 +257,17 @@ export function BottomNav({ activeTab: e }) {
               }),
           },
         ].map((t) => {
-          let i = e === t.key,
-            r = "tina" === t.key && o;
+          let i = e === t.key;
           return (
             <button
               key={t.key}
               onClick={t.action}
               className="bottom-nav-tab"
               aria-current={i ? "page" : void 0}
-              aria-label={r ? "Tina: documento inactivo. Activá tu documento." : t.label}
-              title={r ? "Documento inactivo: entrá a Tina para activarlo" : void 0}
+              aria-label={t.label}
               style={{
-                background: r ? "#fff0b3" : "none",
-                border: r ? "2px solid #e5b349" : "2px solid transparent",
+                background: "none",
+                border: "2px solid transparent",
                 borderRadius: "10px",
               }}
             >
@@ -315,35 +311,12 @@ export function BottomNav({ activeTab: e }) {
                     )}
                   </>
                 )}
-                {r && (
-                  <span
-                    aria-hidden="true"
-                    style={{
-                      position: "absolute",
-                      top: "1px",
-                      left: "calc(50% + 9px)",
-                      width: "16px",
-                      height: "16px",
-                      borderRadius: "50%",
-                      background: "#8a4600",
-                      color: "#fff",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      fontSize: "12px",
-                      fontWeight: 800,
-                      fontFamily: FONT_STACK,
-                    }}
-                  >
-                    !
-                  </span>
-                )}
               </div>
               <span
                 className="bottom-nav-label"
                 style={{
-                  color: r ? "#703c00" : i ? "#362FC1" : "#757575",
-                  fontWeight: r || i ? 700 : 600,
+                  color: i ? "#362FC1" : "#757575",
+                  fontWeight: i ? 700 : 600,
                   fontFamily: FONT_STACK,
                 }}
               >
@@ -499,63 +472,6 @@ export function HomeScreen({ visible: e, logoTapRef: t }) {
           <button onClick={y}>Solicitalo acá</button>
         </div>
       </div>
-      {!a && (
-        <div
-          style={{
-            background: "#fff3e0",
-            margin: "16px var(--home-gutter) 0",
-            borderRadius: "10px",
-            padding: "14px 16px",
-            display: "flex",
-            alignItems: "center",
-            gap: "12px",
-            border: "1px solid #ffcc80",
-            cursor: "pointer",
-          }}
-          onClick={() => o("tina")}
-        >
-          <div
-            style={{
-              width: "36px",
-              height: "36px",
-              borderRadius: "50%",
-              background: "#ff9800",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              flexShrink: 0,
-            }}
-          >
-            <Bell size={18} color="#fff" />
-          </div>
-          <div>
-            <p
-              style={{
-                margin: 0,
-                fontSize: "14px",
-                fontWeight: 600,
-                color: "#e65100",
-                fontFamily: FONT_STACK,
-              }}
-            >
-              Documento inactivo
-            </p>
-            <p
-              style={{
-                margin: "2px 0 0",
-                fontSize: "12px",
-                color: "#bf360c",
-                fontFamily: FONT_STACK,
-                lineHeight: 1.4,
-              }}
-            >
-              {"Activá tu documento desde la sección "}
-              <strong>Tina</strong>
-              {" para ver tu DNI digital."}
-            </p>
-          </div>
-        </div>
-      )}
       {a ? (
         <div className="home-credentials">
           <p>¡Todas tus credenciales están al día!</p>
@@ -563,9 +479,7 @@ export function HomeScreen({ visible: e, logoTapRef: t }) {
             <img src="/credenciales.webp" alt="" />
           </div>
         </div>
-      ) : (
-        <EditDataHint className="home-document-edit-hint" />
-      )}
+      ) : null}
       <section className="home-services" aria-labelledby="home-services-title">
         <h2 id="home-services-title">¿Qué necesitás hoy?</h2>
         <div className="home-service-grid">
@@ -790,34 +704,5 @@ export function TurnosScreen() {
       </section>
       <BottomNav activeTab="home" />
     </div>
-  );
-}
-export function EditDataHint({ className: e = "" }) {
-  let { setView: t } = useSession();
-  return (
-    <aside className={`document-edit-hint ${e}`} aria-label="Dónde editar los datos del documento">
-      <div>
-        <p className="document-edit-hint-title">¿Querés editar tus datos?</p>
-        <p className="document-edit-hint-copy">
-          {"Entrá en "}
-          <strong>Salud</strong>
-          {" y tocá "}
-          <strong>Ver vacunas</strong>
-          {" para abrir el editor."}
-        </p>
-      </div>
-      <button
-        type="button"
-        onClick={() => {
-          (t("salud"),
-            window.scrollTo({
-              top: 0,
-              behavior: "instant",
-            }));
-        }}
-      >
-        Ir a Salud
-      </button>
-    </aside>
   );
 }

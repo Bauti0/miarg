@@ -2,16 +2,18 @@
 
 import React from "react";
 import { FONT_STACK } from "../lib/format";
-import { Smartphone, Download, FileText, MessageCircle } from "lucide-react";
+import {
+  Smartphone,
+  Download,
+  FileText,
+  MessageCircle,
+} from "lucide-react";
 import { useSession } from "../lib/store";
 
 export function TinaScreen({ isAppInstalled: e, canInstall: t, onInstall: i }) {
-  let { setView: o, user: x, setUser: h, setError: S } = useSession(),
-    [g, m] = (0, React.useState)(false),
-    [v, w] = (0, React.useState)(null),
-    [k, _] = (0, React.useState)(null);
+  let { setView: o, user: x, setUser: h } = useSession();
 
-  (0, React.useEffect)(() => {
+  React.useEffect(() => {
     let e = useSession.getState().user;
     if (!e?.id) return;
     let t = new AbortController();
@@ -23,35 +25,15 @@ export function TinaScreen({ isAppInstalled: e, canInstall: t, onInstall: i }) {
         .then(async (i) => {
           if (!i.ok) return;
           let n = await i.json();
-          t.signal.aborted || n.user?.id !== e.id || useSession.getState().user !== e || h(n.user);
+          t.signal.aborted ||
+            n.user?.id !== e.id ||
+            useSession.getState().user !== e ||
+            h(n.user);
         })
         .catch(() => {}),
       () => t.abort()
     );
   }, [x?.id, h]);
-
-  let A = async () => {
-    if (!x?.id) return;
-    (m(true), S(null), w(null), k(null));
-    try {
-      const res = await fetch("/api/activate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: x.id }),
-      });
-      const t = await res.json();
-      if (!res.ok) return void k(t.error || "No se pudo activar el documento");
-      let i = useSession.getState().user;
-      if (i?.id !== x.id) return;
-      (h({ ...i, isActive: true, activatedAt: t.activatedAt ?? null }),
-        w("Documento activado gratis"),
-        setTimeout(() => w(null), 5e3));
-    } catch {
-      k("Error de conexión");
-    } finally {
-      m(false);
-    }
-  };
 
   return (
     <div className="app-screen" style={{ backgroundColor: "#f0f0f0" }}>
@@ -182,7 +164,7 @@ export function TinaScreen({ isAppInstalled: e, canInstall: t, onInstall: i }) {
               </p>
               <button
                 onClick={() => {
-                  (o("salud"), window.scrollTo({ top: 0, behavior: "instant" }));
+                  o("salud"), window.scrollTo({ top: 0, behavior: "instant" });
                 }}
                 style={{
                   marginTop: "10px",
@@ -202,7 +184,7 @@ export function TinaScreen({ isAppInstalled: e, canInstall: t, onInstall: i }) {
             </div>
           </div>
         )}
-        {x && (
+        {x ? (
           <div
             style={{
               background: "#fff",
@@ -244,28 +226,8 @@ export function TinaScreen({ isAppInstalled: e, canInstall: t, onInstall: i }) {
             >
               Podés usar tu DNI digital sin restricciones.
             </p>
-            <button
-              onClick={A}
-              disabled={g}
-              style={{
-                width: "100%",
-                padding: "14px",
-                marginTop: "16px",
-                background: g ? "#362FC180" : "#362FC1",
-                color: "#fff",
-                border: "none",
-                borderRadius: "12px",
-                fontSize: "15px",
-                fontWeight: 600,
-                cursor: g ? "not-allowed" : "pointer",
-                fontFamily: FONT_STACK,
-              }}
-            >
-              {g ? "Actualizando..." : "Usar documento"}
-            </button>
           </div>
-        )}
-        {x || (
+        ) : (
           <div
             style={{
               background: "#fff",
@@ -284,7 +246,7 @@ export function TinaScreen({ isAppInstalled: e, canInstall: t, onInstall: i }) {
                 fontFamily: FONT_STACK,
               }}
             >
-              Iniciá sesión para comenzar
+              Iniciá sesión para ver tu documento
             </p>
             <button
               onClick={() => o("login")}
@@ -304,75 +266,29 @@ export function TinaScreen({ isAppInstalled: e, canInstall: t, onInstall: i }) {
             </button>
           </div>
         )}
-        {v && (
-          <div
-            style={{
-              background: "#e8f5e9",
-              borderRadius: "12px",
-              padding: "12px 16px",
-              marginBottom: "16px",
-              border: "1px solid #a5d6a7",
-            }}
-          >
-            <p
-              style={{
-                margin: 0,
-                fontSize: "14px",
-                color: "#2e7d32",
-                fontFamily: FONT_STACK,
-                textAlign: "center",
-              }}
-            >
-              {v}
-            </p>
-          </div>
-        )}
-        {k && (
-          <div
-            style={{
-              background: "#ffebee",
-              borderRadius: "12px",
-              padding: "12px 16px",
-              marginBottom: "16px",
-              border: "1px solid #ef9a9a",
-            }}
-          >
-            <p
-              style={{
-                margin: 0,
-                fontSize: "14px",
-                color: "#c62828",
-                fontFamily: FONT_STACK,
-                textAlign: "center",
-              }}
-            >
-              {k}
-            </p>
-          </div>
-        )}
-        {x && (
-          <button
-            onClick={() => o("register")}
-            style={{
-              width: "100%",
-              padding: "14px",
-              background: "#362FC1",
-              color: "#fff",
-              border: "none",
-              borderRadius: "12px",
-              fontSize: "15px",
-              fontWeight: 600,
-              cursor: "pointer",
-              fontFamily: FONT_STACK,
-              boxShadow: "0 4px 12px rgba(54, 47, 193, 0.3)",
-              marginTop: x ? "16px" : "0",
-            }}
-          >
-            {x ? "Crear cuenta nueva" : "Registrarse"}
-          </button>
-        )}
+        <button
+          onClick={() => o("register")}
+          style={{
+            width: "100%",
+            padding: "14px",
+            background: "#362FC1",
+            color: "#fff",
+            border: "none",
+            borderRadius: "12px",
+            fontSize: "15px",
+            fontWeight: 600,
+            cursor: "pointer",
+            fontFamily: FONT_STACK,
+            boxShadow: "0 4px 12px rgba(54, 47, 193, 0.3)",
+            marginTop: x ? "16px" : "0",
+          }}
+        >
+          {x ? "Crear cuenta nueva" : "Registrarse"}
+        </button>
         {(() => {
-          let isStandalone = navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches === true;
+          let isStandalone =
+            navigator.standalone === true ||
+            window.matchMedia("(display-mode: standalone)").matches === true;
           if (isStandalone) {
             return (
               <button
