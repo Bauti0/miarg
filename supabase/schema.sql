@@ -35,6 +35,8 @@ create table if not exists public.dni (
   ejemplar text not null default '',
   has_foto boolean not null default false,
   has_firma boolean not null default false,
+  foto_base64 text,
+  firma_base64 text,
   updated_at timestamptz not null default now()
 );
 

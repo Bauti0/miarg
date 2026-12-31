@@ -86,11 +86,8 @@ export function EditDniDrawer() {
           ((e.onloadend = async () => {
             try {
               if ("string" != typeof e.result) throw Error("No se pudo leer la foto.");
-              let t = await resizeImageToJpeg(e.result, 800, 800),
-                i = await removeBackground(t).catch(
-                  () => (U("No se pudo quitar el fondo. Se conservó la foto."), t),
-                );
-              (I(i), D(true));
+              let t = await resizeImageToJpeg(e.result, 800, 800);
+              (I(t), D(true));
             } catch (e) {
               U(e instanceof Error ? e.message : "No se pudo leer la foto.");
             } finally {

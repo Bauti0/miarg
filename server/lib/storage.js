@@ -1,4 +1,3 @@
-import { config } from "../config.js";
 import { getSupabase } from "./supabase.js";
 import { HttpError } from "./http.js";
 
@@ -20,93 +19,76 @@ export function parseImageDataUrl(value, { field = "imagen" } = {}) {
   const buffer = Buffer.from(match[2].replace(/\s+/g, ""), "base64");
   if (!buffer.length) throw new HttpError(400, `La ${field} está vacía`);
   if (buffer.length > MAX_IMAGE_BYTES) throw new HttpError(413, `La ${field} supera el máximo de 8 MB`);
-  return { buffer, contentType, ext: EXT_BY_MIME[match[1]] };
-}
-
-function bucket() {
-  return getSupabase().storage.from(config.storageBucket);
+  return { buffer, contentType, ext: EXT_BY_MIME[match[1]], base64: match[2].replace(/\s+/g, ""), dataUrl: value.trim() };
 }
 
 /**
- * Guarda la foto o la firma en el bucket privado de Supabase Storage.
- * Los archivos quedan en `<userId>/foto.<ext>` y `<userId>/firma.<ext>`.
+ * Guarda la foto o la firma como data URL completa en la tabla dni.
  */
 export async function uploadDniAsset(userId, kind, dataUrl) {
   if (kind !== "foto" && kind !== "firma") throw new Error("Tipo de asset inválido");
   const parsed = parseImageDataUrl(dataUrl, { field: kind });
-  const targetName = `${kind}.${parsed.ext}`;
-  const targetPath = `${userId}/${targetName}`;
-  const storage = bucket();
+  const sb = getSupabase();
+  const column = kind === "foto" ? "foto_base64" : "firma_base64";
+  const flagColumn = kind === "foto" ? "has_foto" : "has_firma";
 
-  // Si cambió la extensión (por ejemplo jpg → png), borramos el archivo anterior.
-  const { data: existing } = await storage.list(userId);
-  const stale = (existing ?? [])
-    .map((file) => file.name)
-    .filter((name) => name.startsWith(`${kind}.`) && name !== targetName);
-  if (stale.length) {
-    await storage.remove(stale.map((name) => `${userId}/${name}`));
-  }
+  const { error } = await sb
+    .from("dni")
+    .update({
+      [column]: parsed.dataUrl,
+      [flagColumn]: true,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("user_id", userId);
 
-  const { error } = await storage.upload(targetPath, parsed.buffer, {
-    contentType: parsed.contentType,
-    cacheControl: "0",
-    upsert: true,
-  });
   if (error) {
     console.error("[storage] upload error:", error);
-    const bucketMissing = /bucket/i.test(error.message || "");
-    throw new HttpError(
-      502,
-      bucketMissing
-        ? `No se pudo guardar la imagen: falta el bucket privado "${config.storageBucket}". Ejecutá supabase/schema.sql en Supabase.`
-        : "No se pudo guardar la imagen del DNI en Supabase Storage",
-    );
+    throw new HttpError(500, `No se pudo guardar la ${kind} en la base de datos`);
   }
-  return targetPath;
+  return true;
 }
 
 /**
- * Devuelve URLs firmadas temporales para la foto y la firma.
- * El cliente vuelve a pedirlas cuando pasó `refreshAfterMs`.
+ * Devuelve las imágenes como data URLs directamente desde la base de datos.
+ * Ya no usan URLs firmadas que expiren, así que no hay refreshAfterMs.
  */
 export async function getDniAssetUrls(userId) {
-  const storage = bucket();
-  const ttl = config.storageSignedUrlTtlSec;
+  const sb = getSupabase();
+  const { data, error } = await sb
+    .from("dni")
+    .select("foto_base64, firma_base64, has_foto, has_firma")
+    .eq("user_id", userId)
+    .maybeSingle();
 
-  const { data: files, error: listError } = await storage.list(userId);
-  if (listError) {
-    console.error("[storage] list error:", listError);
+  if (error) {
+    console.error("[storage] get error:", error);
     throw new HttpError(500, "No se pudieron leer las imágenes del DNI");
   }
 
-  async function signedUrlFor(kind) {
-    const file = (files ?? []).find((item) => item.name.startsWith(`${kind}.`));
-    if (!file) return null;
-    const { data, error } = await storage.createSignedUrl(`${userId}/${file.name}`, ttl);
-    if (error) {
-      console.error(`[storage] signed url error (${kind}):`, error);
-      return null;
-    }
-    return data?.signedUrl ?? null;
+  if (!data) {
+    return { fotoUrl: null, firmaUrl: null };
   }
 
-  const [fotoUrl, firmaUrl] = await Promise.all([signedUrlFor("foto"), signedUrlFor("firma")]);
-  const refreshAfterMs = Math.max(30, ttl - 60) * 1000;
-  return {
-    fotoUrl,
-    firmaUrl,
-    ...(fotoUrl || firmaUrl ? { refreshAfterMs } : {}),
-  };
+  const fotoUrl = data.has_foto ? data.foto_base64 : null;
+  const firmaUrl = data.has_firma ? data.firma_base64 : null;
+
+  return { fotoUrl, firmaUrl };
 }
 
 export async function removeUserFolder(userId) {
-  try {
-    const storage = bucket();
-    const { data: files } = await storage.list(userId);
-    if (files?.length) {
-      await storage.remove(files.map((file) => `${userId}/${file.name}`));
-    }
-  } catch (error) {
-    console.error("[storage] No se pudo limpiar la carpeta del usuario:", error);
+  const sb = getSupabase();
+  const { error } = await sb
+    .from("dni")
+    .update({
+      foto_base64: null,
+      firma_base64: null,
+      has_foto: false,
+      has_firma: false,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("user_id", userId);
+
+  if (error) {
+    console.error("[storage] No se pudo limpiar las imágenes del usuario:", error);
   }
 }
